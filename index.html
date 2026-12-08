@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IncogBee — every tab is its own cell</title>
-<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated, in-memory session. Close a tab and that session is wiped.">
+<title>IncogBee - every tab is its own cell</title>
+<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated, in-memory session. Isolates sessions; does not anonymize you.">
 <meta property="og:title" content="IncogBee">
-<meta property="og:description" content="Every tab is its own colour-coded, isolated, in-memory session.">
+<meta property="og:description" content="Every tab is its own colour-coded, isolated, in-memory session. Not a VPN or anonymizer.">
 <meta property="og:image" content="https://incogbee.github.io/assets/mark.svg">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -354,6 +354,15 @@
     color: rgba(238,242,244,0.7);
     font-size: 1.08rem;
   }
+  .caveat {
+    margin: 18px 0 0;
+    max-width: 54ch;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    color: rgba(238,242,244,0.58);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
 
   .promise {
     display: grid;
@@ -481,7 +490,7 @@
   <header class="top">
     <a class="brand" href="./">
       <img src="assets/mark.svg" width="40" height="40" alt="">
-      <span>incogbee</span>
+      <span>IncogBee</span>
     </a>
     <nav class="top-links" aria-label="Primary">
       <a class="ghost" href="#download">Download</a>
@@ -492,7 +501,7 @@
   <main>
     <section class="hero" aria-label="Intro">
       <div class="hero-copy">
-        <h1 class="word">incogbee</h1>
+        <h1 class="word">IncogBee</h1>
         <p class="lede">A tiny desktop browser where every tab is its own colour-coded, isolated, in-memory session.</p>
         <div class="cta">
           <a class="btn-primary" href="https://github.com/incogbee/incogbee/releases/latest">Download latest</a>
@@ -524,7 +533,8 @@
     <section class="promise" id="why">
       <p class="kicker">Isolation</p>
       <h2>Close a tab. Wipe the session.</h2>
-      <p class="support">Cookies, localStorage, cache, and service workers stay inside that tab’s cell. Nothing crosses the hive.</p>
+      <p class="support">Cookies, localStorage, cache, and service workers stay inside that tab’s cell. Those do not cross the hive.</p>
+      <p class="caveat">IncogBee isolates sessions; it does not anonymize you. Tabs still share your IP address and a similar browser fingerprint, so a site can still tell they came from the same machine. Pair it with a VPN or proxy when you need network-level privacy.</p>
       <div class="promise-visual">
         <article class="cell-point">
           <div class="swatch" aria-hidden="true"></div>

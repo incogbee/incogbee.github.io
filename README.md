@@ -1,4 +1,4 @@
-# incogbee.github.io
+# IncogBee site
 
 Public landing page for [IncogBee](https://github.com/incogbee/incogbee).
 
