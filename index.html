@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IncogBee - every tab is its own cell</title>
-<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated, in-memory session. Isolates sessions; does not anonymize you.">
+<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated session. Share or keep a session when you choose. Isolates sessions; does not anonymize you by default.">
 <meta property="og:title" content="IncogBee">
-<meta property="og:description" content="Every tab is its own colour-coded, isolated, in-memory session. Not a VPN or anonymizer.">
+<meta property="og:description" content="Every tab is its own colour-coded, isolated session—with optional share, keep, and per-session proxy. Not a VPN.">
 <meta property="og:image" content="https://incogbee.github.io/assets/mark.svg">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -249,6 +249,33 @@
     flex: none;
   }
   .tab span { overflow: hidden; text-overflow: ellipsis; }
+  .tab.shared {
+    max-width: 150px;
+    background: color-mix(in srgb, var(--tab) 34%, #1f242b);
+    box-shadow: inset 0 2px 0 var(--tab);
+  }
+  .badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font: 700 0.65rem/1 Nunito, sans-serif;
+    background: color-mix(in srgb, var(--tab) 40%, rgba(0,0,0,0.35));
+    color: rgba(238,242,244,0.92);
+  }
+  .pin {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    border: 1.5px solid rgba(238,242,244,0.75);
+    border-bottom-width: 3px;
+    transform: rotate(45deg);
+    opacity: 0.85;
+  }
   .plus {
     width: 28px; height: 28px; margin: 0 0 3px 4px;
     border-radius: 8px;
@@ -319,12 +346,12 @@
     50% { transform: translateY(-10px); }
   }
   .cells::after {
-    content: "Session wiped on close";
+    content: "Ephemeral by default · keep when you need it";
     position: absolute;
     bottom: 28px;
     left: 50%;
     transform: translateX(-50%);
-    font: 600 0.85rem/1 Nunito, sans-serif;
+    font: 600 0.82rem/1 Nunito, sans-serif;
     letter-spacing: 0.02em;
     color: rgba(238,242,244,0.45);
     white-space: nowrap;
@@ -473,7 +500,8 @@
     .ghost.github-label { display: none; }
     .promise-visual { grid-template-columns: 1fr; }
     .feature { grid-template-columns: 1fr; gap: 6px; }
-    .tab:nth-child(3) { display: none; }
+    .tab:nth-child(1) { display: none; }
+    .cells::after { font-size: 0.72rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -502,7 +530,7 @@
     <section class="hero" aria-label="Intro">
       <div class="hero-copy">
         <h1 class="word">IncogBee</h1>
-        <p class="lede">A tiny desktop browser where every tab is its own colour-coded, isolated, in-memory session.</p>
+        <p class="lede">A tiny desktop browser where every tab is its own colour-coded, isolated session.</p>
         <div class="cta">
           <a class="btn-primary" href="https://github.com/incogbee/incogbee/releases/latest">Download latest</a>
           <a class="btn-secondary" href="https://github.com/incogbee/incogbee">View source</a>
@@ -513,8 +541,8 @@
         <div class="browser">
           <div class="strip">
             <div class="tab"><i class="dot"></i><span>banking.example</span></div>
-            <div class="tab active"><i class="dot"></i><span>work mail</span></div>
-            <div class="tab"><i class="dot"></i><span>shopping</span></div>
+            <div class="tab active shared"><i class="dot"></i><span class="badge">2</span><span>work mail</span><i class="pin" title="Kept"></i></div>
+            <div class="tab shared"><i class="dot"></i><span class="badge">2</span><span>calendar</span><i class="pin"></i></div>
             <div class="plus" aria-hidden="true">+</div>
           </div>
           <div class="omnibar">
@@ -533,8 +561,8 @@
     <section class="promise" id="why">
       <p class="kicker">Isolation</p>
       <h2>Close a tab. Wipe the session.</h2>
-      <p class="support">Cookies, localStorage, cache, and service workers stay inside that tab’s cell. Those do not cross the hive.</p>
-      <p class="caveat">IncogBee isolates sessions; it does not anonymize you. Tabs still share your IP address and a similar browser fingerprint, so a site can still tell they came from the same machine. Pair it with a VPN or proxy when you need network-level privacy.</p>
+      <p class="support">Cookies, localStorage, cache, and service workers stay inside that tab’s cell. Those do not cross the hive—unless you open another tab in the same session.</p>
+      <p class="caveat">IncogBee isolates sessions; it does not anonymize you by default. Tabs still share a similar browser fingerprint. Use a per-session proxy (or a VPN) when you need a different network identity.</p>
       <div class="promise-visual">
         <article class="cell-point">
           <div class="swatch" aria-hidden="true"></div>
@@ -548,8 +576,8 @@
         </article>
         <article class="cell-point">
           <div class="swatch" aria-hidden="true"></div>
-          <strong>Gone on close</strong>
-          <p>In-memory only. Shut the tab and that session disappears with it.</p>
+          <strong>Ephemeral by default</strong>
+          <p>In-memory unless you opt in to Keep—so a login can survive restart when you want it.</p>
         </article>
       </div>
     </section>
@@ -557,27 +585,31 @@
     <section id="features">
       <p class="kicker">Built for testers</p>
       <h2>Compact chrome. Clear sessions.</h2>
-      <p class="support">Save tab groups, colour-code them, and pick them up again from the welcome screen.</p>
+      <p class="support">Presets, shared tabs, and per-session proxy—without turning the browser into a dashboard.</p>
       <div class="features">
         <div class="feature">
-          <b>Saved sessions</b>
-          <p>Save open tabs as a named group, then open, rename, or delete them from the welcome home.</p>
+          <b>Session presets</b>
+          <p>Save named colour-coded start pages, then import or export them as JSON for the next machine.</p>
         </div>
         <div class="feature">
-          <b>Colour-coded tabs</b>
-          <p>Rename and recolour with any RGB so parallel logins stay obvious.</p>
+          <b>Share or keep</b>
+          <p>Ctrl+T stays isolated. Opt in to share a session across tabs, or Keep so cookies survive a restart.</p>
         </div>
         <div class="feature">
-          <b>Find, zoom, shortcuts</b>
-          <p>Everyday browsing tools without a classic menu bar cluttering the chrome.</p>
+          <b>Per-session proxy</b>
+          <p>Point one tab through HTTP or SOCKS5 while its neighbour stays on the default network.</p>
         </div>
         <div class="feature">
-          <b>Dark by default</b>
-          <p>Light and dark themes follow your system, with a quick toggle in settings.</p>
+          <b>Permissions &amp; downloads</b>
+          <p>Allow or block camera, mic, location, and notifications per session. Downloads show progress you can cancel.</p>
         </div>
         <div class="feature">
-          <b>Cookie-safe favicons</b>
-          <p>Icons load without credentials so session isolation stays intact.</p>
+          <b>Panic &amp; idle close</b>
+          <p>One shortcut wipes open sessions. An optional timer closes ephemeral tabs after inactivity.</p>
+        </div>
+        <div class="feature">
+          <b>Bookmarks &amp; chrome basics</b>
+          <p>Star pages, import HTML bookmarks, reopen closed tabs, drag to reorder, find, zoom, dark or light.</p>
         </div>
       </div>
     </section>
