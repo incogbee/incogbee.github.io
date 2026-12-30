@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IncogBee - every tab is its own cell</title>
-<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated session. Share or keep a session when you choose. Isolates sessions; does not anonymize you by default.">
+<meta name="description" content="A tiny desktop browser where every tab is a colour-coded, isolated session. Log into two accounts side by side, share or keep a session when you choose. Isolates sessions; does not anonymize you by default.">
 <meta property="og:title" content="IncogBee">
-<meta property="og:description" content="Every tab is its own colour-coded, isolated session—with optional share, keep, and per-session proxy. Not a VPN.">
+<meta property="og:description" content="Every tab is its own colour-coded, isolated session—with remembered URLs, optional share, keep, and per-session proxy. Not a VPN.">
 <meta property="og:image" content="https://incogbee.github.io/assets/mark.svg">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -37,7 +37,8 @@
     font: 400 17px/1.55 "Source Sans 3", "Segoe UI", sans-serif;
     overflow-x: hidden;
   }
-  a { color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  .note a, .caveat a { text-decoration: underline; text-underline-offset: 2px; }
   img, svg { display: block; max-width: 100%; }
   button, .btn {
     font: inherit;
@@ -110,16 +111,18 @@
 
   /* Hero */
   .hero {
-    max-width: 1120px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 56px 24px 0;
+    padding: 56px 24px 24px;
     min-height: calc(100vh - 72px);
     display: grid;
-    align-content: start;
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+    align-items: center;
+    gap: 36px;
   }
   .hero-copy {
-    max-width: 720px;
+    max-width: 560px;
+    min-width: 0;
     animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes rise {
@@ -133,10 +136,26 @@
   }
   .lede {
     margin: 18px 0 0;
-    max-width: 34ch;
+    max-width: 38ch;
     font-size: clamp(1.15rem, 2.2vw, 1.4rem);
     line-height: 1.4;
     color: rgba(238, 242, 244, 0.78);
+  }
+  .hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero-points li {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.03);
+    color: rgba(238,242,244,0.72);
+    font: 600 0.82rem/1 Nunito, sans-serif;
   }
   .cta {
     display: flex;
@@ -184,8 +203,10 @@
   /* Product preview — compact centered window */
   .stage {
     position: relative;
-    width: min(680px, 100%);
-    margin: 8px auto 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
     padding: 0;
     animation: rise 900ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -201,6 +222,8 @@
   }
   .browser {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 14px;
     overflow: hidden;
@@ -214,6 +237,7 @@
     display: flex;
     align-items: flex-end;
     gap: 4px;
+    min-width: 0;
     padding: 10px 12px 0;
     background: color-mix(in srgb, var(--teal) 10%, var(--chrome));
   }
@@ -222,7 +246,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    max-width: 180px;
+    max-width: 168px;
     height: 34px;
     padding: 0 12px;
     border-radius: 10px 10px 0 0;
@@ -276,13 +300,15 @@
     transform: rotate(45deg);
     opacity: 0.85;
   }
-  .plus {
+  .plus, .linkplus {
     width: 28px; height: 28px; margin: 0 0 3px 4px;
     border-radius: 8px;
     display: grid; place-items: center;
     color: rgba(238,242,244,0.55);
     background: rgba(255,255,255,0.04);
+    font: 700 0.95rem/1 Nunito, sans-serif;
   }
+  .linkplus { font-size: 0.72rem; letter-spacing: 0.02em; }
   @keyframes tabIn {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
@@ -346,15 +372,17 @@
     50% { transform: translateY(-10px); }
   }
   .cells::after {
-    content: "Ephemeral by default · keep when you need it";
+    content: "Ephemeral by default · typed URLs stay handy";
     position: absolute;
     bottom: 28px;
     left: 50%;
     transform: translateX(-50%);
-    font: 600 0.82rem/1 Nunito, sans-serif;
+    width: calc(100% - 24px);
+    font: 600 0.82rem/1.25 Nunito, sans-serif;
     letter-spacing: 0.02em;
     color: rgba(238,242,244,0.45);
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
   }
 
   /* Sections */
@@ -477,6 +505,57 @@
     font-size: 0.92rem;
   }
 
+  .uses, .steps, .keys {
+    display: grid;
+    gap: 18px;
+    margin-top: 36px;
+  }
+  .uses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .use, .step {
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .use b, .step b {
+    display: block;
+    font: 800 1.08rem/1.2 Nunito, sans-serif;
+  }
+  .use p, .step p {
+    margin: 10px 0 0;
+    color: rgba(238,242,244,0.66);
+    font-size: 0.95rem;
+  }
+  .step span {
+    display: inline-block;
+    margin-bottom: 10px;
+    font: 800 0.78rem/1 Nunito, sans-serif;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+  }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    border-top: 1px solid var(--line);
+  }
+  .key {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .key span { color: rgba(238,242,244,0.7); }
+  kbd {
+    flex: none;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    font: 700 0.78rem/1 Nunito, sans-serif;
+    color: rgba(238,242,244,0.88);
+  }
+
   footer {
     max-width: 1120px;
     margin: 64px auto 0;
@@ -495,13 +574,62 @@
   }
   footer a:hover { color: #fff; }
 
+  @media (max-width: 980px) {
+    .hero {
+      padding-top: 36px;
+      padding-bottom: 8px;
+      gap: 32px;
+      min-height: auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-copy { max-width: 720px; }
+    .stage { width: min(680px, 100%); margin: 8px auto 0; }
+  }
+
   @media (max-width: 720px) {
-    .hero { padding-top: 36px; gap: 36px; min-height: auto; }
+    .top,
+    .hero {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
     .ghost.github-label { display: none; }
-    .promise-visual { grid-template-columns: 1fr; }
+    .promise-visual, .uses, .steps, .keys { grid-template-columns: 1fr; }
     .feature { grid-template-columns: 1fr; gap: 6px; }
+    .strip { gap: 3px; padding: 8px 8px 0; }
     .tab:nth-child(1) { display: none; }
-    .cells::after { font-size: 0.72rem; }
+    .tab,
+    .tab.shared {
+      flex: 1 1 0;
+      max-width: none;
+      padding: 0 8px;
+      gap: 6px;
+    }
+    .pin { display: none; }
+    .plus, .linkplus {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      margin: 0 0 3px 2px;
+    }
+    .omnibar { gap: 8px; padding: 8px; }
+    .nav-btns i { width: 24px; height: 24px; }
+    .url { padding: 0 10px; }
+    .cells::after { font-size: 0.72rem; bottom: 16px; }
+    .ghost.extra-label { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-btns { display: none; }
+  }
+
+  @media (max-width: 360px) {
+    .badge { display: none; }
+    .tab,
+    .tab.shared {
+      padding: 0 6px;
+      gap: 4px;
+      font-size: 0.76rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -521,6 +649,8 @@
       <span>IncogBee</span>
     </a>
     <nav class="top-links" aria-label="Primary">
+      <a class="ghost extra-label" href="#how">How it works</a>
+      <a class="ghost extra-label" href="#features">Features</a>
       <a class="ghost" href="#download">Download</a>
       <a class="ghost github-label" href="https://github.com/incogbee/incogbee">GitHub</a>
     </nav>
@@ -530,7 +660,12 @@
     <section class="hero" aria-label="Intro">
       <div class="hero-copy">
         <h1 class="word">IncogBee</h1>
-        <p class="lede">A tiny desktop browser where every tab is its own colour-coded, isolated session.</p>
+        <p class="lede">A tiny desktop browser where every tab is its own colour-coded, isolated session. Keep two accounts on the same site open side by side.</p>
+        <ul class="hero-points">
+          <li>Isolated by default</li>
+          <li>Share or keep on purpose</li>
+          <li>Windows, Linux, macOS</li>
+        </ul>
         <div class="cta">
           <a class="btn-primary" href="https://github.com/incogbee/incogbee/releases/latest">Download latest</a>
           <a class="btn-secondary" href="https://github.com/incogbee/incogbee">View source</a>
@@ -544,6 +679,11 @@
             <div class="tab active shared"><i class="dot"></i><span class="badge">2</span><span>work mail</span><i class="pin" title="Kept"></i></div>
             <div class="tab shared"><i class="dot"></i><span class="badge">2</span><span>calendar</span><i class="pin"></i></div>
             <div class="plus" aria-hidden="true">+</div>
+            <div class="linkplus" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="13" height="13">
+                <path d="M6.5 9.5l3-3M5 8H4a2.5 2.5 0 1 1 0-5h3a2.5 2.5 0 0 1 1.8.7M11 8h1a2.5 2.5 0 1 0 0-5H9a2.5 2.5 0 0 0-1.8.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
           </div>
           <div class="omnibar">
             <div class="nav-btns"><i></i><i></i><i></i></div>
@@ -582,18 +722,65 @@
       </div>
     </section>
 
+    <section id="who">
+      <p class="kicker">Who it helps</p>
+      <h2>Two logins. One window.</h2>
+      <p class="support">Use IncogBee when browser profiles feel heavy and a private window still shares too much.</p>
+      <div class="uses">
+        <article class="use">
+          <b>QA and developers</b>
+          <p>Open admin, editor, and customer accounts side by side. Each colour is its own cookie jar.</p>
+        </article>
+        <article class="use">
+          <b>Multiple accounts</b>
+          <p>Keep work mail, personal mail, and a staging login visible without signing out of the others.</p>
+        </article>
+        <article class="use">
+          <b>Short-lived sessions</b>
+          <p>Try a flow, close the tab, and the in-memory session is gone. Save a preset only if you want the start pages back.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how">
+      <p class="kicker">How a session works</p>
+      <h2>Isolate first. Share only when you mean it.</h2>
+      <p class="support">Saved sessions reopen start pages in a fresh cell. Kept sessions are the ones that remember a login after restart.</p>
+      <div class="steps">
+        <article class="step">
+          <span>01</span>
+          <b>Open a new cell</b>
+          <p>Ctrl+T starts an isolated tab with its own colour, cookies, and storage.</p>
+        </article>
+        <article class="step">
+          <span>02</span>
+          <b>Share only if needed</b>
+          <p>Ctrl+Alt+T opens another tab in the same session when two pages must share a login.</p>
+        </article>
+        <article class="step">
+          <span>03</span>
+          <b>Close, keep, or save</b>
+          <p>Close wipes the cell. Keep stores a login on this computer. Save writes named start pages, not cookies.</p>
+        </article>
+      </div>
+    </section>
+
     <section id="features">
       <p class="kicker">Built for testers</p>
       <h2>Compact chrome. Clear sessions.</h2>
-      <p class="support">Presets, shared tabs, and per-session proxy—without turning the browser into a dashboard.</p>
+      <p class="support">Presets, remembered URLs, shared tabs, and per-session proxy—without turning the browser into a dashboard.</p>
       <div class="features">
         <div class="feature">
           <b>Session presets</b>
-          <p>Save named colour-coded start pages, then import or export them as JSON for the next machine.</p>
+          <p>Save named colour-coded start pages from the toolbar or Ctrl+Shift+S, then import or export them as JSON.</p>
+        </div>
+        <div class="feature">
+          <b>Remembered URLs</b>
+          <p>The address bar suggests URLs you typed before. The new-tab page keeps a Recent URLs list you can clear.</p>
         </div>
         <div class="feature">
           <b>Share or keep</b>
-          <p>Ctrl+T stays isolated. Opt in to share a session across tabs, or Keep so cookies survive a restart.</p>
+          <p>Ctrl+T stays isolated. Ctrl+Alt+T shares a session across tabs. Keep lets cookies survive a restart.</p>
         </div>
         <div class="feature">
           <b>Per-session proxy</b>
@@ -609,15 +796,29 @@
         </div>
         <div class="feature">
           <b>Bookmarks &amp; chrome basics</b>
-          <p>Star pages, import HTML bookmarks, reopen closed tabs, drag to reorder, find, zoom, dark or light.</p>
+          <p>Star a page with Ctrl+D, import HTML bookmarks, reopen closed tabs, drag to reorder, find, zoom, dark or light.</p>
         </div>
+      </div>
+    </section>
+
+    <section id="shortcuts">
+      <p class="kicker">Stay on the keyboard</p>
+      <h2>The shortcuts that matter.</h2>
+      <p class="support">Windows and Linux use Ctrl. macOS uses Cmd. Same-session tabs also keep Ctrl+Shift+N.</p>
+      <div class="keys">
+        <div class="key"><span>New isolated tab</span><kbd>Ctrl+T</kbd></div>
+        <div class="key"><span>New tab in this session</span><kbd>Ctrl+Alt+T</kbd></div>
+        <div class="key"><span>Bookmark this page</span><kbd>Ctrl+D</kbd></div>
+        <div class="key"><span>Save open tabs</span><kbd>Ctrl+Shift+S</kbd></div>
+        <div class="key"><span>Reopen closed tab</span><kbd>Ctrl+Shift+T</kbd></div>
+        <div class="key"><span>Wipe open sessions</span><kbd>Ctrl+Shift+Esc</kbd></div>
       </div>
     </section>
 
     <section class="download" id="download">
       <p class="kicker">Get it</p>
       <h2>Grab a build for your machine.</h2>
-      <p class="support">Prebuilt apps ship from GitHub Actions. Windows portable needs no install.</p>
+      <p class="support">Latest build is 1.1.6. Prebuilt apps ship from GitHub Actions. Windows portable needs no install and no admin.</p>
       <div class="platforms">
         <a href="https://github.com/incogbee/incogbee/releases/latest">Windows portable</a>
         <a href="https://github.com/incogbee/incogbee/releases/latest">Windows setup</a>
